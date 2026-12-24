@@ -3,7 +3,7 @@
 
 export const SITE = {
   name: 'Lala Sapa Trek',
-  url: '', // the public address without a slash at the end, for example https://example.com. Turns on link previews and the sitemap
+  url: 'https://sapa.lalastreks.workers.dev', // the public address without a slash at the end, for example https://example.com. Turns on link previews and the sitemap
   whatsapp: '84834532263', // country code first, digits only
 };
 
