@@ -1,0 +1,176 @@
+// Builds the static site into dist/: every page twice, English at / and Vietnamese at /vi/.
+import { readFile, writeFile, mkdir, rm, cp, readdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import sharp from 'sharp';
+import { SITE, TOURS, STRIP, PAGES } from './content.mjs';
+
+const OUT = 'dist';
+const LANGS = ['en', 'vi'];
+const WIDTHS = [480, 800, 1300];
+await rm(OUT, { recursive: true, force: true });
+await mkdir(`${OUT}/img`, { recursive: true });
+await mkdir(`${OUT}/fonts`, { recursive: true });
+
+// ---------- photos: small WebP copies for phones, one JPEG for link previews ----------
+const photos = {};
+for (const file of await readdir('photos')) {
+  const name = file.replace(/\.\w+$/, '');
+  const src = sharp(`photos/${file}`).rotate();
+  const { width, height } = await sharp(`photos/${file}`).metadata();
+  const widths = [...new Set(WIDTHS.map(w => Math.min(w, width)))];
+  photos[name] = { width, height, widths };
+  for (const w of widths) await src.clone().resize(w).webp({ quality: 76 }).toFile(`${OUT}/img/${name}-${w}.webp`);
+}
+for (const name of new Set([...Object.values(PAGES), ...TOURS].map(p => p.photo)))
+  await sharp(`photos/${name}.jpg`).resize(1200, 630, { position: 'attention' }).jpeg({ quality: 78 }).toFile(`${OUT}/img/${name}-share.jpg`);
+
+function img(name, alt = '', { style = '', sizes = '(max-width:680px) 100vw, 50vw', lazy = true, cls = '' } = {}) {
+  const p = photos[name];
+  if (!p) throw new Error(`No photo called "${name}" in photos/`);
+  const url = w => `/img/${name}-${w}.webp`;
+  return `<img${cls && ` class="${cls}"`} src="${url(p.widths.at(-1))}" srcset="${p.widths.map(w => `${url(w)} ${w}w`).join(', ')}" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${alt}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'}${style && ` style="${style}"`}>`;
+}
+
+// ---------- fonts ----------
+let fontCss = '';
+for (const [font, weights] of [['be-vietnam-pro', [400, 500, 600, 700]], ['phudu', [600, 700]]])
+  for (const w of weights) {
+    const css = await readFile(`node_modules/@fontsource/${font}/${w}.css`, 'utf8');
+    for (const face of css.match(/@font-face \{[^}]+\}/g)) {
+      const file = face.match(/files\/([\w-]+\.woff2)/)[1];
+      if (/cyrillic/.test(file)) continue;
+      await cp(`node_modules/@fontsource/${font}/files/${file}`, `${OUT}/fonts/${file}`);
+      fontCss += face.replace(/src: [^;]+;/, `src: url(/fonts/${file}) format('woff2');`) + '\n';
+    }
+  }
+
+// ---------- css and js, with a hash so that a change reaches visitors at once ----------
+async function asset(name, text) {
+  await writeFile(`${OUT}/${name}`, text);
+  return `/${name}?v=${createHash('sha256').update(text).digest('hex').slice(0, 8)}`;
+}
+const cssUrl = await asset('styles.css', fontCss + await readFile('src/styles.css', 'utf8'));
+const jsUrl = await asset('site.js', await readFile('src/site.js', 'utf8'));
+
+// ---------- templates ----------
+const WA_ICON = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2a12 12 0 0 0-10.3 18L2 26l6.2-1.6A12 12 0 1 0 14 2Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M9.8 8.200c.9-.5 1.500-.2 1.800.6l.7 1.700c.2.500 0 1-.9 1.900 1 1.900 2.300 3.100 4.200 4 .9-1.100 1.300-1.300 1.900-1l1.800.900c.700.400.800.900.500 1.700-.600 1.600-2.300 2.200-4 1.700-3.800-1.100-6.700-4-7.500-7.600-.300-1.700.200-3.100 1.500-3.900Z" fill="currentColor"/></svg>';
+const p = ([en, vi]) => `[[${en}||${vi}]]`;
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.800l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z"/></svg>';
+
+const card = t => `<a class="tour" href="~/tours/${t.id}/">${img(t.photo, '', { style: `object-position:${t.position || '50%'}`, sizes: '(max-width:940px) 50vw, 25vw' })}<h3>${p(t.name)}</h3><div><p>${p(t.levelText)}</p><span class="price">${p(t.price)}</span></div></a>`;
+const tourList = () => `<div class="tours">${TOURS.filter(t => !t.onRequest).map(card).join('')}</div>
+${TOURS.filter(t => t.onRequest).map(t => `<a class="fan" href="~/tours/${t.id}/"><div><h3>${p(t.name)}</h3><p>${p(t.intro)}</p></div><span class="price">${p(t.price)}</span></a>`).join('')}
+<p style="margin-top:22px">[[Group discounts available, ask on WhatsApp.||Có giảm giá cho nhóm, hãy hỏi qua WhatsApp.]]</p>`;
+const strip = () => STRIP.map(([name, text]) => `<figure>${img(name, '', { sizes: '300px' })}<figcaption>${p(text)}</figcaption></figure>`).join('');
+const stars = () => [5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="star-${n}" value="${n}" required><label for="star-${n}" aria-label="${n} / 5">${STAR}</label>`).join('');
+
+const ticks = (items, cls = '') => `<ul class="ticks${cls}">${items.map(i => `<li>${p(i)}</li>`).join('')}</ul>`;
+const tourPage = t => `<section class="hero"><div class="stackv"><h1>${p(t.name)}</h1><p>${p(t.intro)}</p><a class="wa" data-wa>[[Ask Lala about this tour||Hỏi Lala về tour này]]</a></div>${img(t.photo, '', { style: `object-position:${t.position || '50%'}`, lazy: false })}</section>
+<section class="band"><div class="in"><dl class="facts"><div><dt>[[Price per person||Giá mỗi người]]</dt><dd>${p(t.price)}</dd></div>${t.time ? `<div><dt>[[Length||Thời gian]]</dt><dd>${p(t.time)}</dd></div>` : ''}<div><dt>[[Difficulty||Độ khó]]</dt><dd>${p(t.levelText)}<span class="lvl" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i${i <= t.level ? ' class="on"' : ''}></i>`).join('')}</span></dd></div><div><dt>[[Groups||Đi theo nhóm]]</dt><dd>[[Discounts available, ask on WhatsApp||Có giảm giá, hỏi qua WhatsApp]]</dd></div></dl></div></section>
+${t.route ? `<section class="band" style="padding-top:0"><div class="in"><h2>[[The way||Lộ trình]]</h2>${t.homestay ? '<p style="margin-top:12px">[[Lala plans the route with you on WhatsApp.||Lala lên lộ trình cùng bạn qua WhatsApp.]]</p>' : ''}<ol class="route">${t.route.map(([a, b]) => `<li>${p(a)}${b ? `<small>${p(b)}</small>` : ''}</li>`).join('')}</ol></div></section>
+<section class="band sun"><div class="in two">${img(t.photo2, p(t.alt2))}<div class="stackv"><h2>[[What’s included||Giá đã bao gồm]]</h2>${ticks([
+    ['Your guide', 'Hướng dẫn viên'],
+    ['Meals, with vegetarian and vegan food if you ask', 'Các bữa ăn, có món chay và thuần chay nếu bạn yêu cầu'],
+    ['Pickup in Sapa town and the ride back', 'Đón tại thị xã Sa Pa và xe đưa về'],
+    ...(t.homestay ? [['A family homestay with home-cooked food', 'Homestay gia đình với bữa ăn nhà nấu']] : []),
+  ])}${t.homestay ? '<p>[[Rooms are private or shared, depending on the group. Bathrooms are shared, with a western toilet and a shower.||Phòng riêng hoặc phòng chung tùy số người. Phòng tắm dùng chung, có bồn cầu và vòi sen.]]</p>' : ''}</div></div></section>
+<section class="band"><div class="in"><h2>[[Good to know||Cần biết]]</h2><div style="margin-top:20px">${ticks([
+    ['Pay Lala in cash on the day.', 'Trả tiền mặt cho Lala trong ngày đi.'],
+    ['Paths get muddy in the rainy season.', 'Đường lầy lội vào mùa mưa.'],
+    ['Coming alone? You can join other guests.', 'Đi một mình? Bạn có thể ghép đoàn với khách khác.'],
+    ['Children pay the same price.', 'Trẻ em trả cùng mức giá.'],
+  ], ' cols')}</div><a class="more" href="~/tours/" style="margin-top:20px">[[See all tours||Xem tất cả các tour]]</a></div></section>` : ''}`;
+
+const NAV = [['tours', ['Tours', 'Các tour']], ['about', ['About Lala', 'Về Lala']], ['getting-here', ['Getting to Sapa', 'Đường đến Sa Pa']], ['reviews', ['Reviews', 'Đánh giá']], ['contact', ['Contact', 'Liên hệ']]];
+
+const layout = ({ path, title, text, photo, body, section, bar, message, lang }) => {
+  const home = path === '';
+  const abs = l => `${SITE.url}${l === 'vi' ? '/vi' : ''}/${path}`;
+  const fullTitle = home ? `${SITE.name} | ${p(title)}` : `${p(title)} | ${SITE.name}`;
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${fullTitle}</title>
+<meta name="description" content="${p(text)}">
+${SITE.url && `<link rel="canonical" href="${abs(lang)}">
+${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${abs('en')}">
+<meta property="og:url" content="${abs(lang)}">
+<meta property="og:image" content="${SITE.url}/img/${photo}-share.jpg">`}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${SITE.name}">
+<meta property="og:title" content="${fullTitle}">
+<meta property="og:description" content="${p(text)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4e6a83">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/phudu-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${cssUrl}">
+<script src="${jsUrl}" defer></script>
+</head>
+<body>
+<header><div class="in">
+ <a class="brand" href="~/">${SITE.name}</a>
+ <button id="menu" aria-expanded="false" aria-controls="nav">[[Menu||Mục lục]]</button>
+ <div class="lang">${LANGS.map(l => `<a href="${l === 'vi' ? '/vi' : ''}/${path}" lang="${l}" hreflang="${l}" aria-label="${l === 'vi' ? 'Tiếng Việt' : 'English'}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</div>
+ <nav id="nav">${NAV.map(([id, t]) => `<a href="~/${id}/"${id === section ? ' aria-current="page"' : ''}>${p(t)}</a>`).join('')}</nav>
+</div></header>
+<main id="main">
+${body}
+</main>
+${bar ? '<div id="bar" class="on"><a class="wa" data-wa>[[Message Lala||Nhắn cho Lala]]</a></div>' : ''}
+<section class="ask band"><div class="in"><h2>[[Which day would you like to walk?||Bạn muốn đi ngày nào?]]</h2><a class="wa" data-wa>[[Ask Lala on WhatsApp||Hỏi Lala qua WhatsApp]]</a></div></section>
+<div class="weave"></div>
+<footer><div class="in">${NAV.map(([id, t]) => `<a href="~/${id}/">${p(t)}</a>`).join('')}</div></footer>
+</body>
+</html>
+`.replaceAll('<a class="wa" data-wa>', `<a class="wa" href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message[LANGS.indexOf(lang)])}" target="_blank" rel="noopener">${WA_ICON}`);
+};
+
+// Pick one language, and point ~/ links at it
+const render = page => {
+  const i = LANGS.indexOf(page.lang);
+  const html = layout(page).replace(/\[\[([\s\S]+?)\|\|([\s\S]+?)\]\]/g, (_, ...m) => m[i]).replaceAll('"~/', page.lang === 'vi' ? '"/vi/' : '"/');
+  if (/\[\[|\|\||\{\{|~\//.test(html)) throw new Error(`Unfinished text in ${page.lang}/${page.path}`);
+  return html;
+};
+
+const pages = [];
+const ASK = ['Hi Lala, I would like to ask about your treks.', 'Chào Lala, tôi muốn hỏi về các tour trekking.'];
+for (const [id, meta] of Object.entries(PAGES)) {
+  let first = true;
+  const body = (await readFile(`src/pages/${id}.html`, 'utf8'))
+    .replace('{{tours}}', tourList).replace('{{strip}}', strip).replace('{{stars}}', stars)
+    .replace(/<img (?:class="(\w+)" )?src="img\/(\w+)\.jpg" alt="([^"]*)"(?: style="([^"]*)")?>/g, (_, cls, name, alt, style) => {
+      const lazy = !first; first = false;
+      return img(name, alt, { cls, style, lazy });
+    });
+  if (/src="img\//.test(body)) throw new Error(`Unrecognised photo tag in ${id}.html`);
+  pages.push({ path: id === 'home' ? '' : `${id}/`, ...meta, body, section: id, bar: ['tours', 'about', 'getting-here'].includes(id), message: ASK });
+}
+for (const t of TOURS)
+  pages.push({
+    path: `tours/${t.id}/`, title: t.name, text: t.intro, photo: t.photo, body: tourPage(t), section: 'tours', bar: true,
+    message: [`Hi Lala, I would like to ask about the ${t.name[0]}${/trek/.test(t.name[0]) ? '' : ' trek'}.`, `Chào Lala, tôi muốn hỏi về tour ${t.name[1]}.`],
+  });
+
+for (const lang of LANGS)
+  for (const page of pages) {
+    const dir = `${OUT}/${lang === 'vi' ? 'vi/' : ''}${page.path}`;
+    await mkdir(dir, { recursive: true });
+    await writeFile(`${dir}index.html`, render({ ...page, lang }));
+  }
+
+const lost = { path: '', title: ['Page not found', 'Không tìm thấy trang'], text: ['Page not found', 'Không tìm thấy trang'], photo: 'view', message: ASK, body: '<section class="band"><div class="in stackv"><h1>[[This path leads nowhere||Đường này không có lối đi]]</h1><p>[[The page you were looking for isn’t here.||Không tìm thấy trang bạn cần.]]</p><a class="more" href="~/">[[Back to the start||Về trang đầu]]</a></div></section>' };
+await writeFile(`${OUT}/404.html`, render({ ...lost, lang: 'en' }));
+await writeFile(`${OUT}/vi/404.html`, render({ ...lost, lang: 'vi' }));
+
+if (SITE.url) await writeFile(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${LANGS.flatMap(l => pages.map(g => `<url><loc>${SITE.url}${l === 'vi' ? '/vi' : ''}/${g.path}</loc></url>`)).join('\n')}\n</urlset>\n`);
+await writeFile(`${OUT}/robots.txt`, `User-agent: *\nDisallow: /admin\n${SITE.url && `Sitemap: ${SITE.url}/sitemap.xml\n`}`);
+await cp('public', OUT, { recursive: true });
+
+let bytes = 0;
+for (const f of await readdir(OUT, { recursive: true })) { const s = await stat(`${OUT}/${f}`); if (s.isFile()) bytes += s.size; }
+console.log(`Built ${pages.length * 2} pages in ${OUT}/ (${(bytes / 1e6).toFixed(1)} MB with photos)`);
