@@ -18,29 +18,9 @@ if (strip) {
   };
 }
 
-// Reviews
-const list = $('#reviews');
-if (list) {
-  const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
-  const month = new Intl.DateTimeFormat(document.documentElement.lang, { month: 'long', year: 'numeric' });
-  fetch('/api/reviews').then(r => (r.ok ? r.json() : [])).then(reviews => {
-    if (!reviews.length) return;
-    list.replaceChildren(...reviews.map(r => {
-      const card = el('article', 'review');
-      const rate = el('div', 'rate', '★'.repeat(r.stars));
-      rate.setAttribute('role', 'img');
-      rate.setAttribute('aria-label', `${r.stars} / 5`);
-      rate.append(el('i', '', '★'.repeat(5 - r.stars)));
-      const by = el('div', 'by', r.name);
-      const when = el('time', '', month.format(r.created));
-      when.dateTime = new Date(r.created).toISOString().slice(0, 10);
-      by.append(when);
-      card.append(rate, el('p', '', r.text), by);
-      return card;
-    }));
-  }).catch(() => {});
-
-  const form = $('#rev');
+// Review form
+const form = $('#rev');
+if (form) {
   form.onsubmit = async e => {
     e.preventDefault();
     const send = form.querySelector('.send');

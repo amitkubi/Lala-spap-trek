@@ -10,7 +10,7 @@ Every change to the `main` branch is published by Cloudflare within a few minute
 
 | To change | Edit |
 |---|---|
-| Prices, tours, phone number, web address, photo captions | `content.mjs` |
+| Prices, tours, questions and answers, phone number, web address, photo captions, titles shown in Google | `content.mjs` |
 | Longer page texts | `src/pages/*.html`, where each text is written `[[English\|\|Vietnamese]]` |
 | Photos | `photos/` (JPEG; smaller copies are made automatically) |
 | Colors and layout | `src/styles.css` |
@@ -29,4 +29,4 @@ npm run dev     # local copy; put ADMIN_PASSWORD=anything in .dev.vars to use /a
 npm test
 ```
 
-`src/worker.js` handles reviews and `/admin`. Reviews are stored in a SQLite Durable Object, so there is no database to set up. Everything else is static pages made by `build.mjs`.
+`src/worker.js` handles reviews (it writes the approved ones into the Reviews pages) and `/admin`. Reviews are stored in a SQLite Durable Object, so there is no database to set up. Everything else is static pages made by `build.mjs`.
