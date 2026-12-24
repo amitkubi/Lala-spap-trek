@@ -1,0 +1,16 @@
+<section class="band"><div class="in two" style="align-items:start">
+ <div class="stackv"><h1>[[Reviews||Đánh giá]]</h1><p>[[Walked with Lala? Tell other travellers how it was.||Bạn đã đi cùng Lala? Hãy kể cho những du khách khác.]]</p>
+  <div id="reviews" class="reviews" aria-live="polite"><p>[[No reviews here yet. Yours could be the first.||Chưa có đánh giá nào. Bạn có thể là người đầu tiên.]]</p></div>
+  <img class="pic" src="img/hearts.jpg" alt="Lala and guests on the trail holding hearts woven from leaves" style="aspect-ratio:4/3"></div>
+ <div><h2 style="margin-bottom:22px">[[Leave a review||Viết đánh giá]]</h2>
+ <form id="rev">
+  <fieldset><legend>[[Your rating||Số sao]]</legend><div class="stars">{{stars}}</div></fieldset>
+  <div><label for="r-name">[[Your name||Tên của bạn]]</label><input type="text" id="r-name" name="name" maxlength="60" autocomplete="given-name" required></div>
+  <div><label for="r-email">Email<small>[[Never shown on the site||Không hiển thị trên trang]]</small></label><input type="email" id="r-email" name="email" maxlength="200" autocomplete="email" required></div>
+  <div><label for="r-text">[[Your review||Đánh giá của bạn]]<small>[[Any language is fine||Viết bằng ngôn ngữ nào cũng được]]</small></label><textarea id="r-text" name="text" maxlength="2000" rows="5" required></textarea></div>
+  <p class="hp" aria-hidden="true"><label for="r-web">Website</label><input type="text" id="r-web" name="website" tabindex="-1" autocomplete="off"></p>
+  <p id="err" class="err" role="alert" hidden>[[Your review could not be sent. Please try again in a few minutes.||Không gửi được đánh giá. Vui lòng thử lại sau vài phút.]]</p>
+  <button class="send">[[Send review||Gửi đánh giá]]</button>
+ </form>
+ <div id="done" class="stackv" hidden tabindex="-1"><h3>[[Thank you!||Cảm ơn bạn!]]</h3><p>[[Your review was sent. It will appear here once it has been checked.||Đánh giá của bạn đã được gửi. Nội dung sẽ hiển thị tại đây sau khi được kiểm tra.]]</p></div></div>
+</div></section>
