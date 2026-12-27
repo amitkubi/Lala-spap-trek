@@ -6,7 +6,7 @@ Planning lives in the issues: see the **Map: Lala's Sapa trekking website** issu
 
 ## Changing the site
 
-Every change to the `main` branch is published by Cloudflare within a few minutes.
+The live site is https://sapa.lalastreks.workers.dev, hosted by the Cloudflare project `sapa`. Every change to the `main` branch is published there within a few minutes. Builds are listed in that project under **Deployments**.
 
 | To change | Edit |
 |---|---|
