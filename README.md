@@ -10,7 +10,7 @@ The live site is https://sapa.lalastreks.workers.dev, hosted by the Cloudflare p
 
 | To change | Edit |
 |---|---|
-| Prices, tours, questions and answers, phone number, web address, photo captions, titles shown in Google | `content.mjs` |
+| Prices, tours, questions and answers, phone number, web address, photo descriptions, maps, titles shown in Google | `content.mjs` |
 | Longer page texts | `src/pages/*.html`, where each text is written `[[English\|\|Vietnamese]]` |
 | Photos | `photos/` (JPEG; smaller copies are made automatically) |
 | Colors and layout | `src/styles.css` |

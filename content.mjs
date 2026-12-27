@@ -10,10 +10,11 @@ export const SITE = {
 const ONE_DAY = ['5 to 6 hours', '5 đến 6 tiếng'];
 
 // title: the page title in Google. summary: shown on the tour page and under the link in Google; {price} is filled in from the price.
+// walks: the drawn maps, one per day (see WALKS). pins: places marked on the area map (see PLACES).
 // photo: big picture, described by alt. photo2: picture beside "What's included". level: 1 (easy) to 5 (hard).
 export const TOURS = [
   {
-    id: 'valley', photo: 'terrace', photo2: 'lunch', alt2: ['Lunch dishes laid out on a wooden table', 'Các món ăn trưa bày trên bàn gỗ'],
+    id: 'valley', walks: ['valley'], pins: ['sapa', 'yLinhHo', 'laoChai', 'taVan'], photo: 'terrace', photo2: 'lunch', alt2: ['Lunch dishes laid out on a wooden table', 'Các món ăn trưa bày trên bàn gỗ'],
     name: ['1-day valley trek', 'Trek thung lũng 1 ngày'], time: ONE_DAY,
     level: 2, levelText: ['Easy to moderate', 'Dễ đến trung bình'], price: ['500,000₫', '500.000₫'],
     title: ['Lao Chai and Ta Van trek, 1 day from Sapa', 'Trek Lao Chải, Tả Van 1 ngày từ Sa Pa'],
@@ -28,7 +29,7 @@ export const TOURS = [
     ],
   },
   {
-    id: 'mountain', photo: 'mountain', position: '50% 68%', photo2: 'trail', alt2: ['Guests walking down a stony path beside bamboo', 'Khách đi xuống con đường đá bên rặng tre'],
+    id: 'mountain', walks: ['mountain'], pins: ['sapa', 'hauThao'], photo: 'mountain', position: '50% 68%', photo2: 'trail', alt2: ['Guests walking down a stony path beside bamboo', 'Khách đi xuống con đường đá bên rặng tre'],
     name: ['1-day mountain trek', 'Trek núi 1 ngày'], time: ONE_DAY,
     level: 4, levelText: ['Moderate to hard', 'Trung bình đến khó'], price: ['500,000₫', '500.000₫'],
     title: ['Sapa mountain trek, 1 day to 1,850 m', 'Trek núi Sa Pa 1 ngày, lên 1.850 m'],
@@ -43,7 +44,7 @@ export const TOURS = [
     ],
   },
   {
-    id: 'two-days', photo: 'sky', photo2: 'table', alt2: ['Guests around a homestay dinner table', 'Khách quây quần bên bàn ăn tối tại homestay'], homestay: true,
+    id: 'two-days', walks: ['mountain', 'villages'], pins: ['sapa', 'hauThao', 'taVan', 'laoChai'], photo: 'sky', photo2: 'table', alt2: ['Guests around a homestay dinner table', 'Khách quây quần bên bàn ăn tối tại homestay'], homestay: true,
     name: ['2 days, 1 night', '2 ngày 1 đêm'], time: ['2 days, 1 night', '2 ngày 1 đêm'],
     level: 3, levelText: ['Moderate', 'Trung bình'], price: ['1,000,000₫', '1.000.000₫'],
     title: ['Sapa trek with homestay, 2 days 1 night', 'Trek Sa Pa 2 ngày 1 đêm, ngủ homestay'],
@@ -57,7 +58,7 @@ export const TOURS = [
     ],
   },
   {
-    id: 'three-days', photo: 'bamboo', photo2: 'dinner', alt2: ['A round table full of home-cooked dishes', 'Bàn tròn đầy món ăn nhà nấu'], homestay: true,
+    id: 'three-days', walks: ['mountain', 'loop', 'villages'], pins: ['sapa', 'hauThao', 'taVan', 'laoChai'], photo: 'bamboo', photo2: 'dinner', alt2: ['A round table full of home-cooked dishes', 'Bàn tròn đầy món ăn nhà nấu'], homestay: true,
     name: ['3 days, 2 nights', '3 ngày 2 đêm'], time: ['3 days, 2 nights', '3 ngày 2 đêm'],
     level: 3, levelText: ['Moderate', 'Trung bình'], price: ['1,500,000₫', '1.500.000₫'],
     title: ['Sapa trek with homestay, 3 days 2 nights', 'Trek Sa Pa 3 ngày 2 đêm, ngủ homestay'],
@@ -71,7 +72,7 @@ export const TOURS = [
     ],
   },
   {
-    id: 'fansipan', photo: 'ridge', name: ['Fansipan', 'Fansipan'], onRequest: true,
+    id: 'fansipan', pins: ['sapa', 'fansipan'], photo: 'ridge', name: ['Fansipan', 'Fansipan'], onRequest: true,
     level: 5, levelText: ['Hard', 'Khó'], price: ['Price on request', 'Giá theo yêu cầu'],
     title: ['Fansipan trek from Sapa, on request', 'Trek Fansipan từ Sa Pa, theo yêu cầu'],
     alt: ['Terraced hillsides below a mountain ridge', 'Sườn đồi ruộng bậc thang dưới dãy núi'],
@@ -79,6 +80,30 @@ export const TOURS = [
     intro: ['A hard trek, arranged on request. Ask Lala about dates, route and price.', 'Cung đường khó, tổ chức theo yêu cầu. Hỏi Lala về ngày đi, lộ trình và giá.'],
   },
 ];
+
+// ---------- maps ----------
+// Places by name. geo: the real position, for the pin on the area map.
+// Sa Seng, Hang Da, Su Pan and Giang Ta Chai have no pin, because OpenStreetMap does not show for certain where they are.
+export const PLACES = {
+  sapa: { name: ['Sapa town', 'Thị xã Sa Pa'], geo: [22.3355, 103.8420] },
+  yLinhHo: { name: ['Y Linh Ho', 'Ý Linh Hồ'], geo: [22.3144, 103.8573] },
+  laoChai: { name: ['Lao Chai', 'Lao Chải'], geo: [22.3048, 103.8835] },
+  taVan: { name: ['Ta Van', 'Tả Van'], geo: [22.2960, 103.8980] },
+  hauThao: { name: ['Hau Thao', 'Hầu Thào'], geo: [22.2973, 103.9198] },
+  fansipan: { name: ['Fansipan', 'Fansipan'], geo: [22.3033, 103.7750] },
+  saSeng: { name: ['Sa Seng mountain', 'Núi Sa Séng'] },
+  hangDa: { name: ['Hang Da', 'Hang Đá'] },
+  suPan: { name: ['Su Pan', 'Sử Pán'] },
+  giangTaChai: { name: ['Giang Ta Chai', 'Giàng Tả Chải'] },
+};
+
+// The drawn maps. stops: [place, x, y, side of the label] on a drawing 600 wide and 440 high. loop: the walk ends where it starts.
+export const WALKS = {
+  valley: { color: 'blue', time: ONE_DAY, river: true, stops: [['sapa', 90, 130, 'right'], ['yLinhHo', 190, 235, 'right'], ['laoChai', 330, 300, 'below'], ['taVan', 490, 345, 'above']] },
+  mountain: { color: 'blue', km: 15, time: ONE_DAY, stops: [['sapa', 125, 185, 'below'], ['saSeng', 340, 140, 'above'], ['hangDa', 270, 260, 'left'], ['hauThao', 480, 335, 'below']] },
+  loop: { color: 'sun', km: 7, time: ['3 to 4 hours', '3 đến 4 tiếng'], loop: true, stops: [['hauThao', 190, 145, 'above'], ['suPan', 470, 215, 'above'], ['giangTaChai', 250, 340, 'below']] },
+  villages: { color: 'brown', km: 7, time: ['3 to 4 hours', '3 đến 4 tiếng'], river: true, stops: [['hauThao', 480, 140, 'above'], ['taVan', 330, 325, 'right'], ['laoChai', 120, 240, 'above']] },
+};
 
 // Questions and answers on the Tours page
 export const FAQ = [
@@ -90,7 +115,7 @@ export const FAQ = [
   [['How do I book?', 'Đặt tour như thế nào?'], ['Send Lala a voice or text message on WhatsApp and agree a day with her. She guides in English and Vietnamese. You pay in cash on the day.', 'Gửi tin nhắn thoại hoặc tin nhắn chữ cho Lala qua WhatsApp để hẹn ngày. Chị dẫn tour bằng tiếng Anh và tiếng Việt. Bạn trả tiền mặt trong ngày đi.']],
 ];
 
-// The sideways photo strip on the home page
+// The sideways photo strip on the home page. The texts are not shown: they describe the photos to blind visitors and Google.
 export const STRIP = [
   ['grasshorse', ['A little horse folded from grass', 'Chú ngựa nhỏ gấp bằng cỏ']],
   ['trail', ['Down through the bamboo', 'Xuống dốc qua rặng tre']],
