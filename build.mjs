@@ -180,7 +180,8 @@ ${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).join
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${p(text)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#4e6a83">
+${home && SITE.google ? `<meta name="google-site-verification" content="${SITE.google}">
+` : ''}<meta name="theme-color" content="#4e6a83">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/phudu-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${cssUrl}">
