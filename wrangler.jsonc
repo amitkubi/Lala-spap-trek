@@ -13,5 +13,7 @@
   // Reviews live in one small SQLite database inside this Durable Object. Nothing to set up by hand.
   "durable_objects": { "bindings": [{ "name": "REVIEWS", "class_name": "Reviews" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reviews"] }],
+  // Pull requests get their own preview copy of the site, with an empty review database.
+  "previews": { "durable_objects": { "bindings": [{ "name": "REVIEWS", "class_name": "Reviews" }] } },
   "observability": { "enabled": true }
 }
