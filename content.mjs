@@ -34,13 +34,13 @@ export const TOURS = [
     level: 4, levelText: ['Moderate to hard', 'Trung bình đến khó'], price: ['500,000₫', '500.000₫'],
     title: ['Sapa mountain trek, 1 day to 1,850 m', 'Trek núi Sa Pa 1 ngày, lên 1.850 m'],
     alt: ['Sapa town seen from a mountainside under a blue sky', 'Thị xã Sa Pa nhìn từ sườn núi dưới trời xanh'],
-    summary: ['A 5 to 6 hour climb up Dragon Mountain with Lala, to about 1,850 m, with lunch in Hang Da. Moderate to hard, {price} per person with meals, pickup and the ride back.', 'Leo núi 5 đến 6 tiếng cùng Lala từ thị xã Sa Pa lên khoảng 1.850 m, ăn trưa ở Hang Đá. Trung bình đến khó, {price} mỗi người, gồm bữa ăn, đón và xe đưa về.'],
-    intro: ['A climb up Dragon Mountain to about 1,850 m, with wide valley views on a clear day.', 'Leo lên khoảng 1.850 m, ngắm toàn cảnh thung lũng khi trời quang.'],
+    summary: ['A 5 to 6 hour climb with Lala from Sapa town to about 1,850 m, then into the valley. Moderate to hard, {price} per person with meals, pickup and the ride back.', 'Leo núi 5 đến 6 tiếng cùng Lala từ thị xã Sa Pa lên khoảng 1.850 m, rồi xuống thung lũng. Trung bình đến khó, {price} mỗi người, gồm bữa ăn, đón và xe đưa về.'],
+    intro: ['A climb to about 1,850 m, with wide valley views on a clear day.', 'Leo lên khoảng 1.850 m, ngắm toàn cảnh thung lũng khi trời quang.'],
     route: [
       [['Sapa town', 'Thị xã Sa Pa'], ['Lala picks you up', 'Lala đón bạn']],
-      [['Up Dragon Mountain', 'Leo núi'], ['To about 1,850 m, with valley views', 'Lên khoảng 1.850 m, ngắm thung lũng']],
-      [['Hang Da', 'Hang Đá'], ['Lunch in the village', 'Ăn trưa trong bản']],
-      [['Hau Thao', 'Hầu Thào'], ['Then the ride back', 'Sau đó xe đưa về']],
+      [['Climb to about 1,850 m', 'Leo lên khoảng 1.850 m'], ['Valley views', 'Ngắm thung lũng']],
+      [['Lunch', 'Ăn trưa']],
+      [['Down into the valley', 'Xuống thung lũng'], ['Then the ride back', 'Sau đó xe đưa về']],
     ],
   },
   {
@@ -52,7 +52,7 @@ export const TOURS = [
     summary: ['A 2-day guided trek from Sapa town with a night in a family homestay in Hau Thao, the village where Lala lives. Moderate, {price} per person with the homestay, meals, pickup and the ride back.', 'Chuyến trek 2 ngày cùng Lala từ thị xã Sa Pa, ngủ một đêm tại homestay gia đình ở Hầu Thào, bản nơi Lala sống. Trung bình, {price} mỗi người, gồm homestay, bữa ăn, đón và xe đưa về.'],
     intro: ['Usually one mountain day and one village day, with a night in a family homestay in Hau Thao.', 'Thường gồm một ngày đi núi và một ngày thăm bản, ngủ đêm tại homestay gia đình ở Hầu Thào.'],
     route: [
-      [['Day 1', 'Ngày 1'], ['Usually Dragon Mountain, with lunch in Hang Da', 'Thường là đi núi, ăn trưa ở Hang Đá']],
+      [['Day 1', 'Ngày 1'], ['Usually the mountain', 'Thường là đi núi']],
       [['Night in Hau Thao', 'Đêm ở Hầu Thào'], ['Family homestay, home-cooked dinner', 'Homestay gia đình, bữa tối nhà nấu']],
       [['Day 2', 'Ngày 2'], ['Usually the villages, then the ride back', 'Thường là thăm bản, rồi xe đưa về']],
     ],
@@ -66,7 +66,7 @@ export const TOURS = [
     summary: ['A 3-day guided trek from Sapa town with two nights in a family homestay in Hau Thao, the village where Lala lives. Moderate, {price} per person with the homestay, meals, pickup and the ride back.', 'Chuyến trek 3 ngày cùng Lala từ thị xã Sa Pa, ngủ hai đêm tại homestay gia đình ở Hầu Thào, bản nơi Lala sống. Trung bình, {price} mỗi người, gồm homestay, bữa ăn, đón và xe đưa về.'],
     intro: ['Mountain days and village days, with two nights in a family homestay in Hau Thao.', 'Những ngày đi núi và thăm bản, ngủ hai đêm tại homestay gia đình ở Hầu Thào.'],
     route: [
-      [['Day 1', 'Ngày 1'], ['Usually Dragon Mountain, lunch in Hang Da, night in Hau Thao', 'Thường là đi núi, ăn trưa ở Hang Đá, ngủ đêm ở Hầu Thào']],
+      [['Day 1', 'Ngày 1'], ['Usually the mountain, night in Hau Thao', 'Thường là đi núi, ngủ đêm ở Hầu Thào']],
       [['Day 2', 'Ngày 2'], ['Usually a loop walk, night in Hau Thao', 'Thường là đi một vòng quanh bản, ngủ đêm ở Hầu Thào']],
       [['Day 3', 'Ngày 3'], ['Usually the villages, then the ride back', 'Thường là thăm bản, rồi xe đưa về']],
     ],
