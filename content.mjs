@@ -4,6 +4,7 @@
 export const SITE = {
   name: 'Lala Sapa Trek',
   url: 'https://sapa.lalastreks.workers.dev', // the public address without a slash at the end, for example https://example.com. Turns on link previews and the sitemap
+  google: 'KZFRCemp52PNlYZ7EcdGCz8dx_hyAje8rD04BxEbUXo', // proves to Google Search Console that the site is yours. Keep it, or access is lost
   whatsapp: '84834532263', // country code first, digits only
 };
 
