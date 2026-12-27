@@ -34,13 +34,13 @@ export const TOURS = [
     level: 4, levelText: ['Moderate to hard', 'Trung bình đến khó'], price: ['500,000₫', '500.000₫'],
     title: ['Sapa mountain trek, 1 day to 1,850 m', 'Trek núi Sa Pa 1 ngày, lên 1.850 m'],
     alt: ['Sapa town seen from a mountainside under a blue sky', 'Thị xã Sa Pa nhìn từ sườn núi dưới trời xanh'],
-    summary: ['A 5 to 6 hour climb with Lala from Sapa town to about 1,850 m, then into the valley. Moderate to hard, {price} per person with meals, pickup and the ride back.', 'Leo núi 5 đến 6 tiếng cùng Lala từ thị xã Sa Pa lên khoảng 1.850 m, rồi xuống thung lũng. Trung bình đến khó, {price} mỗi người, gồm bữa ăn, đón và xe đưa về.'],
-    intro: ['A climb to about 1,850 m, with wide valley views on a clear day.', 'Leo lên khoảng 1.850 m, ngắm toàn cảnh thung lũng khi trời quang.'],
+    summary: ['A 5 to 6 hour climb up Dragon Mountain with Lala, to about 1,850 m, with lunch in Hang Da. Moderate to hard, {price} per person with meals, pickup and the ride back.', 'Leo núi 5 đến 6 tiếng cùng Lala từ thị xã Sa Pa lên khoảng 1.850 m, ăn trưa ở Hang Đá. Trung bình đến khó, {price} mỗi người, gồm bữa ăn, đón và xe đưa về.'],
+    intro: ['A climb up Dragon Mountain to about 1,850 m, with wide valley views on a clear day.', 'Leo lên khoảng 1.850 m, ngắm toàn cảnh thung lũng khi trời quang.'],
     route: [
       [['Sapa town', 'Thị xã Sa Pa'], ['Lala picks you up', 'Lala đón bạn']],
-      [['Climb to about 1,850 m', 'Leo lên khoảng 1.850 m'], ['Valley views', 'Ngắm thung lũng']],
-      [['Lunch', 'Ăn trưa']],
-      [['Down into the valley', 'Xuống thung lũng'], ['Then the ride back', 'Sau đó xe đưa về']],
+      [['Up Dragon Mountain', 'Leo núi'], ['To about 1,850 m, with valley views', 'Lên khoảng 1.850 m, ngắm thung lũng']],
+      [['Hang Da', 'Hang Đá'], ['Lunch in the village', 'Ăn trưa trong bản']],
+      [['Hau Thao', 'Hầu Thào'], ['Then the ride back', 'Sau đó xe đưa về']],
     ],
   },
   {
@@ -49,11 +49,11 @@ export const TOURS = [
     level: 3, levelText: ['Moderate', 'Trung bình'], price: ['1,000,000₫', '1.000.000₫'],
     title: ['Sapa trek with homestay, 2 days 1 night', 'Trek Sa Pa 2 ngày 1 đêm, ngủ homestay'],
     alt: ['Rice terraces above a wide valley near Sapa', 'Ruộng bậc thang phía trên thung lũng rộng gần Sa Pa'],
-    summary: ['A 2-day guided trek from Sapa town with a night in a family homestay. Moderate, {price} per person with the homestay, meals, pickup and the ride back.', 'Chuyến trek 2 ngày cùng Lala từ thị xã Sa Pa, ngủ một đêm tại homestay gia đình. Trung bình, {price} mỗi người, gồm homestay, bữa ăn, đón và xe đưa về.'],
-    intro: ['Usually one mountain day and one village day, with a night in a family homestay.', 'Thường gồm một ngày đi núi và một ngày thăm bản, ngủ đêm tại homestay gia đình.'],
+    summary: ['A 2-day guided trek from Sapa town with a night in a family homestay in Hau Thao, the village where Lala lives. Moderate, {price} per person with the homestay, meals, pickup and the ride back.', 'Chuyến trek 2 ngày cùng Lala từ thị xã Sa Pa, ngủ một đêm tại homestay gia đình ở Hầu Thào, bản nơi Lala sống. Trung bình, {price} mỗi người, gồm homestay, bữa ăn, đón và xe đưa về.'],
+    intro: ['Usually one mountain day and one village day, with a night in a family homestay in Hau Thao.', 'Thường gồm một ngày đi núi và một ngày thăm bản, ngủ đêm tại homestay gia đình ở Hầu Thào.'],
     route: [
-      [['Day 1', 'Ngày 1'], ['Usually the mountain', 'Thường là đi núi']],
-      [['Night', 'Buổi tối'], ['Family homestay, home-cooked dinner', 'Homestay gia đình, bữa tối nhà nấu']],
+      [['Day 1', 'Ngày 1'], ['Usually Dragon Mountain, with lunch in Hang Da', 'Thường là đi núi, ăn trưa ở Hang Đá']],
+      [['Night in Hau Thao', 'Đêm ở Hầu Thào'], ['Family homestay, home-cooked dinner', 'Homestay gia đình, bữa tối nhà nấu']],
       [['Day 2', 'Ngày 2'], ['Usually the villages, then the ride back', 'Thường là thăm bản, rồi xe đưa về']],
     ],
   },
@@ -63,12 +63,12 @@ export const TOURS = [
     level: 3, levelText: ['Moderate', 'Trung bình'], price: ['1,500,000₫', '1.500.000₫'],
     title: ['Sapa trek with homestay, 3 days 2 nights', 'Trek Sa Pa 3 ngày 2 đêm, ngủ homestay'],
     alt: ['A path through a tall bamboo forest', 'Lối đi xuyên qua rừng tre cao'],
-    summary: ['A 3-day guided trek from Sapa town with two nights in a family homestay. Moderate, {price} per person with the homestay, meals, pickup and the ride back.', 'Chuyến trek 3 ngày cùng Lala từ thị xã Sa Pa, ngủ hai đêm tại homestay gia đình. Trung bình, {price} mỗi người, gồm homestay, bữa ăn, đón và xe đưa về.'],
-    intro: ['Mountain days and village days, with two nights in a family homestay.', 'Những ngày đi núi và thăm bản, ngủ hai đêm tại homestay gia đình.'],
+    summary: ['A 3-day guided trek from Sapa town with two nights in a family homestay in Hau Thao, the village where Lala lives. Moderate, {price} per person with the homestay, meals, pickup and the ride back.', 'Chuyến trek 3 ngày cùng Lala từ thị xã Sa Pa, ngủ hai đêm tại homestay gia đình ở Hầu Thào, bản nơi Lala sống. Trung bình, {price} mỗi người, gồm homestay, bữa ăn, đón và xe đưa về.'],
+    intro: ['Mountain days and village days, with two nights in a family homestay in Hau Thao.', 'Những ngày đi núi và thăm bản, ngủ hai đêm tại homestay gia đình ở Hầu Thào.'],
     route: [
-      [['Day 1', 'Ngày 1'], ['Walk, then homestay', 'Đi bộ, rồi về homestay']],
-      [['Day 2', 'Ngày 2'], ['Walk, then homestay', 'Đi bộ, rồi về homestay']],
-      [['Day 3', 'Ngày 3'], ['Walk, then the ride back', 'Đi bộ, rồi xe đưa về']],
+      [['Day 1', 'Ngày 1'], ['Usually Dragon Mountain, lunch in Hang Da, night in Hau Thao', 'Thường là đi núi, ăn trưa ở Hang Đá, ngủ đêm ở Hầu Thào']],
+      [['Day 2', 'Ngày 2'], ['Usually a loop walk, night in Hau Thao', 'Thường là đi một vòng quanh bản, ngủ đêm ở Hầu Thào']],
+      [['Day 3', 'Ngày 3'], ['Usually the villages, then the ride back', 'Thường là thăm bản, rồi xe đưa về']],
     ],
   },
   {
@@ -109,7 +109,7 @@ export const WALKS = {
 export const FAQ = [
   [['How much does a trek in Sapa with Lala cost?', 'Đi trek Sa Pa cùng Lala giá bao nhiêu?'], ['A 1-day trek is {price:valley} per person, 2 days with one night is {price:two-days}, and 3 days with two nights is {price:three-days}. Children pay the same price. Groups get a discount: ask on WhatsApp.', 'Trek 1 ngày giá {price:valley} mỗi người, 2 ngày 1 đêm giá {price:two-days}, 3 ngày 2 đêm giá {price:three-days}. Trẻ em trả cùng mức giá. Đi theo nhóm được giảm giá, hãy hỏi qua WhatsApp.']],
   [['Which trek is the easiest?', 'Cung nào dễ nhất?'], ['The 1-day valley trek, which is easy to moderate. The mountain trek is moderate to hard, with a climb to about 1,850 m. Paths get muddy in the rainy season.', 'Trek thung lũng 1 ngày, mức dễ đến trung bình. Trek núi ở mức trung bình đến khó, leo lên khoảng 1.850 m. Đường lầy lội vào mùa mưa.']],
-  [['Where do guests sleep on the longer treks?', 'Khách ngủ ở đâu khi đi nhiều ngày?'], ['In a family homestay with home-cooked food. Rooms are private or shared, depending on the group. Bathrooms are shared, with a western toilet and a shower.', 'Tại homestay gia đình với bữa ăn nhà nấu. Phòng riêng hoặc phòng chung tùy số người. Phòng tắm dùng chung, có bồn cầu và vòi sen.']],
+  [['Where do guests sleep on the longer treks?', 'Khách ngủ ở đâu khi đi nhiều ngày?'], ['In a family homestay in Hau Thao, the village where Lala lives, with home-cooked food. Rooms are private or shared, depending on the group. Bathrooms are shared, with a western toilet and a shower.', 'Tại homestay gia đình ở Hầu Thào, bản nơi Lala sống, với bữa ăn nhà nấu. Phòng riêng hoặc phòng chung tùy số người. Phòng tắm dùng chung, có bồn cầu và vòi sen.']],
   [['Can I come alone?', 'Tôi đi một mình được không?'], ['Yes. If you travel alone, you can join other guests.', 'Được. Nếu đi một mình, bạn có thể ghép đoàn với khách khác.']],
   [['Is there vegetarian or vegan food?', 'Có món chay không?'], ['Yes, both. Tell Lala when you book.', 'Có, cả món chay và thuần chay. Hãy báo Lala khi đặt tour.']],
   [['How do I book?', 'Đặt tour như thế nào?'], ['Send Lala a voice or text message on WhatsApp and agree a day with her. She guides in English and Vietnamese. You pay in cash on the day.', 'Gửi tin nhắn thoại hoặc tin nhắn chữ cho Lala qua WhatsApp để hẹn ngày. Chị dẫn tour bằng tiếng Anh và tiếng Việt. Bạn trả tiền mặt trong ngày đi.']],
@@ -128,9 +128,9 @@ export const STRIP = [
 
 // Page titles and the short texts that Google and WhatsApp show under a link
 export const PAGES = {
-  home: { title: ['Trekking in Sapa with a Black Hmong guide', 'Trekking Sa Pa cùng hướng dẫn viên Mông Đen'], text: ['Treks through rice terraces, mountain paths and villages with Lala, a Black Hmong guide from Ta Van. One to three days, from 500,000₫ per person.', 'Trekking qua ruộng bậc thang, đường núi và bản làng cùng Lala, hướng dẫn viên người Mông Đen ở Tả Van. Từ một đến ba ngày, giá từ 500.000₫ mỗi người.'], photo: 'view' },
+  home: { title: ['Trekking in Sapa with a Black Hmong guide', 'Trekking Sa Pa cùng hướng dẫn viên Mông Đen'], text: ['Treks through rice terraces, mountain paths and villages with Lala, a Black Hmong guide who lives in Hau Thao. One to three days, from 500,000₫ per person.', 'Trekking qua ruộng bậc thang, đường núi và bản làng cùng Lala, hướng dẫn viên người Mông Đen sống ở Hầu Thào. Từ một đến ba ngày, giá từ 500.000₫ mỗi người.'], photo: 'view' },
   tours: { title: ['Sapa trekking tours and prices', 'Tour trekking Sa Pa và giá'], text: ['Valley, mountain and homestay treks from Sapa town, with meals, pickup and the ride back included.', 'Trek thung lũng, trek núi và homestay từ thị xã Sa Pa, đã gồm bữa ăn, đón và xe đưa về.'], photo: 'terrace' },
-  about: { title: ['Lala, Black Hmong trekking guide in Sapa', 'Lala, hướng dẫn viên người Mông Đen ở Sa Pa'], text: ['Lala was born and raised in Ta Van. Read how she became a trekking guide in the mountains around Sapa.', 'Lala sinh ra và lớn lên ở bản Tả Van. Đọc câu chuyện chị trở thành hướng dẫn viên trekking ở vùng núi Sa Pa.'], photo: 'lala' },
+  about: { title: ['Lala, Black Hmong trekking guide in Sapa', 'Lala, hướng dẫn viên người Mông Đen ở Sa Pa'], text: ['Lala was born and raised in Ta Van and lives in Hau Thao. Read how she became a trekking guide in the mountains around Sapa.', 'Lala sinh ra và lớn lên ở bản Tả Van, hiện sống ở Hầu Thào. Đọc câu chuyện chị trở thành hướng dẫn viên trekking ở vùng núi Sa Pa.'], photo: 'lala' },
   'getting-here': { title: ['How to get from Hanoi to Sapa', 'Cách đi từ Hà Nội đến Sa Pa'], text: ['How to get from Hanoi to Sapa town by bus, van or night train. Lala picks you up in town.', 'Cách đi từ Hà Nội đến thị xã Sa Pa bằng xe khách, limousine hoặc tàu đêm. Lala đón bạn tại thị xã.'], photo: 'hillside' },
   reviews: { title: ['Reviews of trekking in Sapa with Lala', 'Đánh giá trekking Sa Pa cùng Lala'], text: ['What guests say about trekking with Lala, and a place to leave your own review.', 'Khách nói gì về chuyến trekking cùng Lala, và nơi để bạn viết đánh giá.'], photo: 'hearts' },
   contact: { title: ['Contact Lala on WhatsApp', 'Liên hệ Lala qua WhatsApp'], text: ['Send Lala a voice message on WhatsApp to ask about dates and book your trek.', 'Gửi tin nhắn thoại cho Lala qua WhatsApp để hỏi ngày và đặt tour.'], photo: 'rest' },

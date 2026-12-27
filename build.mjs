@@ -103,7 +103,7 @@ const areaMap = t => {
   return `<figure class="map area"><div class="live" data-pins="${pins.map(q => `${q.geo.join(',')},${p(q.name)}`).join(';')}" role="region" aria-label="[[Map of the area around Sapa||Bản đồ khu vực Sa Pa]]"></div><figcaption><b>[[The area around Sapa||Khu vực quanh Sa Pa]]</b><a href="https://www.openstreetmap.org/#map=13/${middle(0)}/${middle(1)}" target="_blank" rel="noopener">[[Open the large map||Mở bản đồ lớn]]</a></figcaption></figure>`;
 };
 const maps = t => `<div class="maps n${t.walks?.length || 0}">${(t.walks || []).map((id, n) => walkFigure(WALKS[id], t.walks.length > 1 && n + 1)).join('')}${areaMap(t)}</div>
-${t.walks ? `<p class="note">${t.homestay ? '[[This is the usual route, with nights in Hau Thao. ||Đây là lộ trình thường đi, nghỉ đêm ở Hầu Thào. ]]' : ''}[[The drawn maps show the way in simple form, not to scale. Lala leads you on the trail.||Bản đồ vẽ chỉ minh họa đơn giản, không theo tỷ lệ. Lala sẽ dẫn đường cho bạn.]]</p>` : ''}`;
+${t.walks ? `<p class="note">${t.homestay ? '[[This is the usual route. ||Đây là lộ trình thường đi. ]]' : ''}[[The drawn maps show the way in simple form, not to scale. Lala leads you on the trail.||Bản đồ vẽ chỉ minh họa đơn giản, không theo tỷ lệ. Lala sẽ dẫn đường cho bạn.]]</p>` : ''}`;
 
 const tourPage = t => `<section class="hero"><div class="stackv"><h1>${p(t.name)}</h1><p>${p(t.intro)}</p><a class="wa" data-wa>[[Ask Lala about this tour||Hỏi Lala về tour này]]</a></div>${img(t.photo, p(t.alt), { style: `object-position:${t.position || '50%'}`, lazy: false })}</section>
 <section class="band"><div class="in"><dl class="facts"><div><dt>[[Price per person||Giá mỗi người]]</dt><dd>${p(t.price)}</dd></div>${t.time ? `<div><dt>[[Length||Thời gian]]</dt><dd>${p(t.time)}</dd></div>` : ''}<div><dt>[[Difficulty||Độ khó]]</dt><dd>${p(t.levelText)}<span class="lvl" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i${i <= t.level ? ' class="on"' : ''}></i>`).join('')}</span></dd></div><div><dt>[[Groups||Đi theo nhóm]]</dt><dd>[[Discounts available, ask on WhatsApp||Có giảm giá, hỏi qua WhatsApp]]</dd></div></dl></div></section>
@@ -112,7 +112,7 @@ ${t.route ? `<section class="band" style="padding-top:0"><div class="in"><h2>[[T
     ['Your guide', 'Hướng dẫn viên'],
     ['Meals, with vegetarian and vegan food if you ask', 'Các bữa ăn, có món chay và thuần chay nếu bạn yêu cầu'],
     ['Pickup in Sapa town and the ride back', 'Đón tại thị xã Sa Pa và xe đưa về'],
-    ...(t.homestay ? [['A family homestay with home-cooked food', 'Homestay gia đình với bữa ăn nhà nấu']] : []),
+    ...(t.homestay ? [['A family homestay in Hau Thao with home-cooked food', 'Homestay gia đình ở Hầu Thào với bữa ăn nhà nấu']] : []),
   ])}${t.homestay ? '<p>[[Rooms are private or shared, depending on the group. Bathrooms are shared, with a western toilet and a shower.||Phòng riêng hoặc phòng chung tùy số người. Phòng tắm dùng chung, có bồn cầu và vòi sen.]]</p>' : ''}</div></div></section>
 <section class="band"><div class="in"><h2>[[Good to know||Cần biết]]</h2><div style="margin-top:20px">${ticks([
     ['Pay Lala in cash on the day.', 'Trả tiền mặt cho Lala trong ngày đi.'],
