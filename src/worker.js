@@ -147,11 +147,25 @@ async function admin(request, env, url) {
   return url.pathname === '/admin' ? page(dashboard(await store(env).all())) : go();
 }
 
+// ---------- the Reviews pages ----------
+// Approved reviews are written into the page here, not by the browser, so that search engines and AI assistants can read them too
+async function reviewsPage(request, env, url) {
+  const page = await env.ASSETS.fetch(new Request(url, { method: request.method }));
+  const reviews = await store(env).approved().catch(() => []); // the page and its form still work if the reviews cannot be read
+  const month = new Intl.DateTimeFormat(url.pathname.startsWith('/vi/') ? 'vi' : 'en', { month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
+  const html = reviews.map(r => `<article class="review"><div class="rate" role="img" aria-label="${r.stars} / 5">${'★'.repeat(r.stars)}<i>${'★'.repeat(5 - r.stars)}</i></div><p>${esc(r.text)}</p><div class="by">${esc(r.name)}<time datetime="${new Date(r.created).toISOString().slice(0, 10)}">${month.format(r.created)}</time></div></article>`).join('');
+  const fresh = new Response(page.body, page);
+  fresh.headers.delete('etag'); // it names the page without its reviews
+  fresh.headers.set('cache-control', 'no-cache');
+  return html ? new HTMLRewriter().on('#reviews', { element(e) { e.setInnerContent(html, { html: true }); } }).transform(fresh) : fresh;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/reviews') return api(request, env);
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return admin(request, env, url);
+    if (/^(\/vi)?\/reviews\/$/.test(url.pathname)) return reviewsPage(request, env, url);
     if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, 404);
     return env.ASSETS.fetch(request);
   },

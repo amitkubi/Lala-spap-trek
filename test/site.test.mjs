@@ -36,6 +36,25 @@ test('every page answers and every link and file it uses exists', async () => {
   assert.equal((await fetch(`${BASE}/nope`)).status, 404);
 });
 
+test('search engines get a unique title, matching languages and readable facts on every page', async () => {
+  const titles = new Set(), sitemap = await readFile('dist/sitemap.xml', 'utf8');
+  const pages = (await readdir('dist', { recursive: true })).filter(f => f.endsWith('index.html'));
+  for (const f of pages) {
+    const html = await readFile(`dist/${f}`, 'utf8');
+    titles.add(html.match(/<title>(.+)<\/title>/)[1]);
+    const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), `${f} is missing from the sitemap`);
+    assert.ok(html.includes(`hreflang="${f.startsWith('vi/') ? 'vi' : 'en'}" href="${canonical}"`), `${f} does not name itself`);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)[1])['@graph'];
+    assert.ok(!/undefined|null|\{price|Rating/.test(JSON.stringify(graph)), f);
+    const trip = graph.find(g => g['@type'] === 'TouristTrip');
+    assert.equal(!!trip, /tours\/.+\/index/.test(f), f);
+    if (trip?.offers) assert.ok(html.replace(/\D/g, '').includes(trip.offers.price) && Number(trip.offers.price) >= 100000, f);
+  }
+  assert.equal(titles.size, pages.length);
+  assert.ok((await readFile('dist/404.html', 'utf8')).includes('content="noindex"'));
+});
+
 test('a review waits for approval, never shows its email, and can be taken off', async () => {
   assert.equal((await send(good)).status, 200);
   assert.deepEqual(await (await fetch(`${BASE}/api/reviews`)).json(), []);
@@ -51,6 +70,14 @@ test('a review waits for approval, never shows its email, and can be taken off',
   const shown = await (await fetch(`${BASE}/api/reviews`)).json();
   assert.equal(shown.length, 1);
   assert.deepEqual(Object.keys(shown[0]).sort(), ['created', 'name', 'stars', 'text']);
+
+  for (const [path, month] of [['/reviews/', 'en'], ['/vi/reviews/', 'vi']]) {
+    const page = await fetch(BASE + path);
+    const body = await page.text();
+    assert.ok(body.includes('Test Guest') && body.includes('Lovely &#60;b&#62;walk') && !body.includes('guest@example.com'), `${path} shows the review as plain text`);
+    assert.ok(body.includes(new Intl.DateTimeFormat(month, { month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())));
+    assert.equal(page.headers.get('x-frame-options'), 'DENY');
+  }
 
   await post('/admin/review', { id, to: 'delete' }, { cookie });
   assert.equal((await (await fetch(`${BASE}/api/reviews`)).json()).length, 1, 'a published review cannot be deleted directly');

@@ -2,7 +2,7 @@
 import { readFile, writeFile, mkdir, rm, cp, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
-import { SITE, TOURS, STRIP, PAGES } from './content.mjs';
+import { SITE, TOURS, FAQ, STRIP, PAGES } from './content.mjs';
 
 const OUT = 'dist';
 const LANGS = ['en', 'vi'];
@@ -57,17 +57,18 @@ const WA_ICON = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2a12 1
 const p = ([en, vi]) => `[[${en}||${vi}]]`;
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.800l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z"/></svg>';
 
-const card = t => `<a class="tour" href="~/tours/${t.id}/">${img(t.photo, '', { style: `object-position:${t.position || '50%'}`, sizes: '(max-width:940px) 50vw, 25vw' })}<h3>${p(t.name)}</h3><div><p>${p(t.levelText)}</p><span class="price">${p(t.price)}</span></div></a>`;
+const card = t => `<a class="tour" href="~/tours/${t.id}/">${img(t.photo, p(t.alt), { style: `object-position:${t.position || '50%'}`, sizes: '(max-width:940px) 50vw, 25vw' })}<h3>${p(t.name)}</h3><div><p>${p(t.levelText)}</p><span class="price">${p(t.price)}</span></div></a>`;
 const tourList = () => `<div class="tours">${TOURS.filter(t => !t.onRequest).map(card).join('')}</div>
 ${TOURS.filter(t => t.onRequest).map(t => `<a class="fan" href="~/tours/${t.id}/"><div><h3>${p(t.name)}</h3><p>${p(t.intro)}</p></div><span class="price">${p(t.price)}</span></a>`).join('')}
 <p style="margin-top:22px">[[Group discounts available, ask on WhatsApp.||Có giảm giá cho nhóm, hãy hỏi qua WhatsApp.]]</p>`;
 const strip = () => STRIP.map(([name, text]) => `<figure>${img(name, '', { sizes: '300px' })}<figcaption>${p(text)}</figcaption></figure>`).join('');
+const faq = () => FAQ.map(([q, a]) => `<div><h3>${p(q)}</h3><p>${p(a)}</p></div>`).join('');
 const stars = () => [5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="star-${n}" value="${n}" required><label for="star-${n}" aria-label="${n} / 5">${STAR}</label>`).join('');
 
 const ticks = (items, cls = '') => `<ul class="ticks${cls}">${items.map(i => `<li>${p(i)}</li>`).join('')}</ul>`;
-const tourPage = t => `<section class="hero"><div class="stackv"><h1>${p(t.name)}</h1><p>${p(t.intro)}</p><a class="wa" data-wa>[[Ask Lala about this tour||Hỏi Lala về tour này]]</a></div>${img(t.photo, '', { style: `object-position:${t.position || '50%'}`, lazy: false })}</section>
+const tourPage = t => `<section class="hero"><div class="stackv"><h1>${p(t.name)}</h1><p>${p(t.intro)}</p><a class="wa" data-wa>[[Ask Lala about this tour||Hỏi Lala về tour này]]</a></div>${img(t.photo, p(t.alt), { style: `object-position:${t.position || '50%'}`, lazy: false })}</section>
 <section class="band"><div class="in"><dl class="facts"><div><dt>[[Price per person||Giá mỗi người]]</dt><dd>${p(t.price)}</dd></div>${t.time ? `<div><dt>[[Length||Thời gian]]</dt><dd>${p(t.time)}</dd></div>` : ''}<div><dt>[[Difficulty||Độ khó]]</dt><dd>${p(t.levelText)}<span class="lvl" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i${i <= t.level ? ' class="on"' : ''}></i>`).join('')}</span></dd></div><div><dt>[[Groups||Đi theo nhóm]]</dt><dd>[[Discounts available, ask on WhatsApp||Có giảm giá, hỏi qua WhatsApp]]</dd></div></dl></div></section>
-${t.route ? `<section class="band" style="padding-top:0"><div class="in"><h2>[[The way||Lộ trình]]</h2>${t.homestay ? '<p style="margin-top:12px">[[Lala plans the route with you on WhatsApp.||Lala lên lộ trình cùng bạn qua WhatsApp.]]</p>' : ''}<ol class="route">${t.route.map(([a, b]) => `<li>${p(a)}${b ? `<small>${p(b)}</small>` : ''}</li>`).join('')}</ol></div></section>
+${t.route ? `<section class="band" style="padding-top:0"><div class="in"><h2>[[The way||Lộ trình]]</h2><p style="margin-top:12px">${p(t.summary)}${t.homestay ? ' [[Lala plans the route with you on WhatsApp.||Lala lên lộ trình cùng bạn qua WhatsApp.]]' : ''}</p><ol class="route">${t.route.map(([a, b]) => `<li>${p(a)}${b ? `<small>${p(b)}</small>` : ''}</li>`).join('')}</ol></div></section>
 <section class="band sun"><div class="in two">${img(t.photo2, p(t.alt2))}<div class="stackv"><h2>[[What’s included||Giá đã bao gồm]]</h2>${ticks([
     ['Your guide', 'Hướng dẫn viên'],
     ['Meals, with vegetarian and vegan food if you ask', 'Các bữa ăn, có món chay và thuần chay nếu bạn yêu cầu'],
@@ -83,7 +84,42 @@ ${t.route ? `<section class="band" style="padding-top:0"><div class="in"><h2>[[T
 
 const NAV = [['tours', ['Tours', 'Các tour']], ['about', ['About Lala', 'Về Lala']], ['getting-here', ['Getting to Sapa', 'Đường đến Sa Pa']], ['reviews', ['Reviews', 'Đánh giá']], ['contact', ['Contact', 'Liên hệ']]];
 
-const layout = ({ path, title, text, photo, body, section, bar, message, lang }) => {
+// ---------- facts for search engines (schema.org), taken from the same texts as the pages ----------
+// No ratings in here: Google does not accept a business's own reviews of itself.
+const facts = ({ path, title, tour, lang }) => {
+  const i = LANGS.indexOf(lang);
+  const root = `${SITE.url}/`, home = `${SITE.url}${lang === 'vi' ? '/vi' : ''}/`, url = home + path;
+  const business = { '@id': `${root}#business` }, lala = { '@id': `${root}#lala` };
+  const graph = [
+    {
+      '@type': 'LocalBusiness', ...business, name: SITE.name, url: root, telephone: `+${SITE.whatsapp}`, description: PAGES.home.text[i],
+      image: `${SITE.url}/img/${PAGES.home.photo}-share.jpg`, address: { '@type': 'PostalAddress', addressLocality: 'Sa Pa', addressRegion: 'Lào Cai', addressCountry: 'VN' },
+      areaServed: { '@type': 'Place', name: 'Sa Pa', alternateName: 'Sapa' }, priceRange: '500,000₫ - 1,500,000₫', currenciesAccepted: 'VND', paymentAccepted: 'Cash', founder: lala,
+    },
+    {
+      '@type': 'Person', ...lala, name: 'Lala', url: `${home}about/`, image: `${SITE.url}/img/${PAGES.about.photo}-share.jpg`, description: PAGES.about.text[i],
+      jobTitle: ['Trekking guide', 'Hướng dẫn viên trekking'][i], knowsLanguage: ['hmn', 'en', 'vi'], worksFor: business,
+    },
+  ];
+  if (path === '') graph.push({ '@type': 'WebSite', '@id': `${root}#website`, name: SITE.name, url: root, inLanguage: LANGS, publisher: business });
+  else {
+    const steps = [[SITE.name, home], ...(tour ? [[PAGES.tours.title[i], `${home}tours/`]] : []), [title[i], url]];
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: steps.map(([name, item], n) => ({ '@type': 'ListItem', position: n + 1, name, item })) });
+  }
+  if (tour) graph.push({
+    '@type': 'TouristTrip', name: tour.name[i], url, description: fill(tour.summary[i], tour, i), image: `${SITE.url}/img/${tour.photo}-share.jpg`, provider: business,
+    ...(tour.route && {
+      itinerary: { '@type': 'ItemList', itemListElement: tour.route.map(([a, b], n) => ({ '@type': 'ListItem', position: n + 1, name: a[i], ...(b && { description: b[i] }) })) },
+      offers: { '@type': 'Offer', price: tour.price[0].replace(/\D/g, ''), priceCurrency: 'VND', url },
+    }),
+  });
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script>`;
+};
+
+// {price} is this tour's price, {price:valley} the price of the tour called valley
+const fill = (text, tour, i) => text.replace(/\{price(?::([\w-]+))?\}/g, (_, id) => (id ? TOURS.find(t => t.id === id) : tour).price[i]);
+
+const layout = ({ path, title, text, photo, body, section, bar, message, lang, lost }) => {
   const home = path === '';
   const abs = l => `${SITE.url}${l === 'vi' ? '/vi' : ''}/${path}`;
   const fullTitle = home ? `${SITE.name} | ${p(title)}` : `${p(title)} | ${SITE.name}`;
@@ -94,12 +130,13 @@ const layout = ({ path, title, text, photo, body, section, bar, message, lang })
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${fullTitle}</title>
 <meta name="description" content="${p(text)}">
-${SITE.url && `<link rel="canonical" href="${abs(lang)}">
+${lost ? '<meta name="robots" content="noindex">' : SITE.url && `<link rel="canonical" href="${abs(lang)}">
 ${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${abs('en')}">
 <meta property="og:url" content="${abs(lang)}">
 <meta property="og:image" content="${SITE.url}/img/${photo}-share.jpg">`}
 <meta property="og:type" content="website">
+<meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}">
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${p(text)}">
@@ -108,6 +145,7 @@ ${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).join
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/phudu-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${cssUrl}">
+{{facts}}
 <script src="${jsUrl}" defer></script>
 </head>
 <body>
@@ -132,9 +170,10 @@ ${bar ? '<div id="bar" class="on"><a class="wa" data-wa>[[Message Lala||Nhắn c
 // Pick one language, and point ~/ links at it
 const render = page => {
   const i = LANGS.indexOf(page.lang);
-  const html = layout(page).replace(/\[\[([\s\S]+?)\|\|([\s\S]+?)\]\]/g, (_, ...m) => m[i]).replaceAll('"~/', page.lang === 'vi' ? '"/vi/' : '"/');
-  if (/\[\[|\|\||\{\{|~\//.test(html)) throw new Error(`Unfinished text in ${page.lang}/${page.path}`);
-  return html;
+  const html = fill(layout(page).replace(/\[\[([\s\S]+?)\|\|([\s\S]+?)\]\]/g, (_, ...m) => m[i]), page.tour, i).replaceAll('"~/', page.lang === 'vi' ? '"/vi/' : '"/');
+  const done = html.replace('{{facts}}', '');
+  if (/\[\[|\|\||\{\{|\{price|~\//.test(done)) throw new Error(`Unfinished text in ${page.lang}/${page.path}`);
+  return html.replace('{{facts}}', () => (SITE.url && !page.lost ? facts(page) : ''));
 };
 
 const pages = [];
@@ -142,7 +181,8 @@ const ASK = ['Hi Lala, I would like to ask about your treks.', 'Chào Lala, tôi
 for (const [id, meta] of Object.entries(PAGES)) {
   let first = true;
   const body = (await readFile(`src/pages/${id}.html`, 'utf8'))
-    .replace('{{tours}}', tourList).replace('{{strip}}', strip).replace('{{stars}}', stars)
+    .replace('{{tours}}', tourList).replace('{{strip}}', strip).replace('{{stars}}', stars).replace('{{faq}}', faq)
+    .replace(id === 'tours' ? ' loading="lazy"' : /$^/, '') // the first tour photo is on screen at once
     .replace(/<img (?:class="(\w+)" )?src="img\/(\w+)\.jpg" alt="([^"]*)"(?: style="([^"]*)")?>/g, (_, cls, name, alt, style) => {
       const lazy = !first; first = false;
       return img(name, alt, { cls, style, lazy });
@@ -152,7 +192,7 @@ for (const [id, meta] of Object.entries(PAGES)) {
 }
 for (const t of TOURS)
   pages.push({
-    path: `tours/${t.id}/`, title: t.name, text: t.intro, photo: t.photo, body: tourPage(t), section: 'tours', bar: true,
+    path: `tours/${t.id}/`, title: t.title, text: t.summary, photo: t.photo, tour: t, body: tourPage(t), section: 'tours', bar: true,
     message: [`Hi Lala, I would like to ask about the ${t.name[0]}${/trek/.test(t.name[0]) ? '' : ' trek'}.`, `Chào Lala, tôi muốn hỏi về tour ${t.name[1]}.`],
   });
 
@@ -163,11 +203,13 @@ for (const lang of LANGS)
     await writeFile(`${dir}index.html`, render({ ...page, lang }));
   }
 
-const lost = { path: '', title: ['Page not found', 'Không tìm thấy trang'], text: ['Page not found', 'Không tìm thấy trang'], photo: 'view', message: ASK, body: '<section class="band"><div class="in stackv"><h1>[[This path leads nowhere||Đường này không có lối đi]]</h1><p>[[The page you were looking for isn’t here.||Không tìm thấy trang bạn cần.]]</p><a class="more" href="~/">[[Back to the start||Về trang đầu]]</a></div></section>' };
+const lost = { lost: true, path: '', title: ['Page not found', 'Không tìm thấy trang'], text: ['Page not found', 'Không tìm thấy trang'], photo: 'view', message: ASK, body: '<section class="band"><div class="in stackv"><h1>[[This path leads nowhere||Đường này không có lối đi]]</h1><p>[[The page you were looking for isn’t here.||Không tìm thấy trang bạn cần.]]</p><a class="more" href="~/">[[Back to the start||Về trang đầu]]</a></div></section>' };
 await writeFile(`${OUT}/404.html`, render({ ...lost, lang: 'en' }));
 await writeFile(`${OUT}/vi/404.html`, render({ ...lost, lang: 'vi' }));
 
-if (SITE.url) await writeFile(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${LANGS.flatMap(l => pages.map(g => `<url><loc>${SITE.url}${l === 'vi' ? '/vi' : ''}/${g.path}</loc></url>`)).join('\n')}\n</urlset>\n`);
+if (SITE.url) await writeFile(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${LANGS.flatMap(l => pages.map(g => `<url><loc>${SITE.url}${l === 'vi' ? '/vi' : ''}/${g.path}</loc>${[...LANGS, 'x-default'].map(h => `<xhtml:link rel="alternate" hreflang="${h}" href="${SITE.url}${h === 'vi' ? '/vi' : ''}/${g.path}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
+// A plain summary for AI assistants that look for one (llmstxt.org). Google ignores it.
+if (SITE.url) await writeFile(`${OUT}/llms.txt`, `# ${SITE.name}\n\n> ${PAGES.home.text[0]}\n\nBooking is by WhatsApp, voice or text: +${SITE.whatsapp}. Guests pay in cash on the day. Every page is also in Vietnamese under /vi/.\n\n## Tours\n\n${TOURS.map(t => `- [${t.name[0]}](${SITE.url}/tours/${t.id}/): ${fill(t.summary[0], t, 0)}`).join('\n')}\n\n## Questions\n\n${FAQ.map(([q, a]) => `- ${q[0]} ${fill(a[0], null, 0)}`).join('\n')}\n\n## Other pages\n\n${Object.entries(PAGES).filter(([id]) => !['home', 'tours'].includes(id)).map(([id, m]) => `- [${m.title[0]}](${SITE.url}/${id}/): ${m.text[0]}`).join('\n')}\n`);
 await writeFile(`${OUT}/robots.txt`, `User-agent: *\nDisallow: /admin\n${SITE.url && `Sitemap: ${SITE.url}/sitemap.xml\n`}`);
 await cp('public', OUT, { recursive: true });
 
