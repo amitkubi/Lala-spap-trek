@@ -2,7 +2,7 @@
 import { readFile, writeFile, mkdir, rm, cp, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
-import { SITE, TOURS, FAQ, STRIP, PAGES } from './content.mjs';
+import { SITE, PLACES, WALKS, TOURS, FAQ, STRIP, PAGES } from './content.mjs';
 
 const OUT = 'dist';
 const LANGS = ['en', 'vi'];
@@ -50,6 +50,7 @@ async function asset(name, text) {
   return `/${name}?v=${createHash('sha256').update(text).digest('hex').slice(0, 8)}`;
 }
 const cssUrl = await asset('styles.css', fontCss + await readFile('src/styles.css', 'utf8'));
+for (const f of ['leaflet.js', 'leaflet.css']) await cp(`node_modules/leaflet/dist/${f}`, `${OUT}/${f}`); // for the area maps
 const jsUrl = await asset('site.js', await readFile('src/site.js', 'utf8'));
 
 // ---------- templates ----------
@@ -61,26 +62,64 @@ const card = t => `<a class="tour" href="~/tours/${t.id}/">${img(t.photo, p(t.al
 const tourList = () => `<div class="tours">${TOURS.filter(t => !t.onRequest).map(card).join('')}</div>
 ${TOURS.filter(t => t.onRequest).map(t => `<a class="fan" href="~/tours/${t.id}/"><div><h3>${p(t.name)}</h3><p>${p(t.intro)}</p></div><span class="price">${p(t.price)}</span></a>`).join('')}
 <p style="margin-top:22px">[[Group discounts available, ask on WhatsApp.||Có giảm giá cho nhóm, hãy hỏi qua WhatsApp.]]</p>`;
-const strip = () => STRIP.map(([name, text]) => `<figure>${img(name, '', { sizes: '300px' })}<figcaption>${p(text)}</figcaption></figure>`).join('');
+const strip = () => STRIP.map(([name, text]) => `<figure>${img(name, p(text), { sizes: '300px' })}</figure>`).join('');
 const faq = () => FAQ.map(([q, a]) => `<div><h3>${p(q)}</h3><p>${p(a)}</p></div>`).join('');
 const stars = () => [5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="star-${n}" value="${n}" required><label for="star-${n}" aria-label="${n} / 5">${STAR}</label>`).join('');
 
 const ticks = (items, cls = '') => `<ul class="ticks${cls}">${items.map(i => `<li>${p(i)}</li>`).join('')}</ul>`;
+// ---------- maps ----------
+// A drawn map of one walk. It shows the order of the places, not their exact distances.
+const COLORS = { blue: '#4e6a83', sun: '#fab44b', brown: '#4c3625' };
+const winding = ([x1, y1], [x2, y2]) => Array.from({ length: 25 }, (_, n) => {
+  const t = n / 24, dx = x2 - x1, dy = y2 - y1, off = Math.sin(t * Math.PI * 4) * Math.sin(t * Math.PI) * 11 / Math.hypot(dx, dy);
+  return `${(x1 + dx * t - dy * off).toFixed(1)} ${(y1 + dy * t + dx * off).toFixed(1)}`;
+});
+const LABEL = { above: [0, -24, 'middle'], below: [0, 42, 'middle'], left: [-24, 8, 'end'], right: [24, 8, 'start'] };
+const drawnMap = w => {
+  const points = w.stops.map(([, x, y]) => [x, y]);
+  if (w.loop) points.push(points[0]);
+  const line = `M${points.slice(1).flatMap((b, n) => winding(points[n], b)).join('L')}`;
+  const label = [0, 1].map(i => w.stops.map(([id]) => PLACES[id].name[i]).join(', '));
+  const edge = w.color === 'sun' ? COLORS.brown : COLORS[w.color]; // yellow needs a dark outline to be seen
+  const terraces = [0, 1, 2, 3, 4].map(n => `<path d="M-10 ${352 + n * 24}C110 ${316 + n * 24} 190 ${392 + n * 20} 320 ${360 + n * 22}S520 ${318 + n * 26} 610 ${352 + n * 24}"/>`).join('');
+  return `<svg viewBox="0 0 600 440" role="img" aria-label="${p([`Map of the walk: ${label[0]}`, `Bản đồ cung đường: ${label[1]}`])}">
+<path fill="#fff6e6" d="M0 0h600v440H0z"/><path fill="#a9b5b4" opacity=".3" d="M0 118 70 58l46 34 74-76 62 62 40-28 70 60 78-84 60 58 40-26 60 48v120H0z"/><path fill="#fff6e6" d="M0 150c90-46 170 10 290-14s210-40 310 2v100H0z"/>
+<g fill="none" stroke="#fab44b" stroke-width="3" opacity=".45">${terraces}</g>${w.river ? '<path fill="none" stroke="#a9b5b4" stroke-width="12" stroke-linecap="round" opacity=".55" d="M-10 300c90 4 130 66 220 66s130 34 210 32 120 12 190 24"/>' : ''}
+<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path stroke="#fff" stroke-width="16" d="${line}"/><path stroke="${edge}" stroke-width="10" d="${line}"/><path stroke="${COLORS[w.color]}" stroke-width="6" d="${line}"/></g>
+${w.stops.map(([id, x, y, side]) => {
+    const [dx, dy, anchor] = LABEL[side];
+    return `<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="${edge}" stroke-width="6"/><text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${p(PLACES[id].name)}</text>`;
+  }).join('')}</svg>`;
+};
+const walkFigure = (w, day) => {
+  const from = PLACES[w.stops[0][0]].name, to = PLACES[w.stops.at(-1)[0]].name;
+  const title = w.loop ? [`Around ${from[0]}`, `Vòng quanh ${from[1]}`] : [`${from[0]} to ${to[0]}`, `${from[1]} đến ${to[1]}`];
+  return `<figure class="map">${drawnMap(w)}<div class="weave"></div><figcaption><b>${day ? `[[Day ${day}: ||Ngày ${day}: ]]` : ''}${p(title)}</b><span>${w.km ? `[[About ${w.km} km, ||Khoảng ${w.km} km, ]]` : ''}${p(w.time)}</span></figcaption></figure>`;
+};
+// The real map of the area, from OpenStreetMap. src/site.js fills it in.
+const areaMap = t => {
+  const pins = t.pins.map(id => PLACES[id]);
+  const middle = n => ((Math.min(...pins.map(q => q.geo[n])) + Math.max(...pins.map(q => q.geo[n]))) / 2).toFixed(4);
+  return `<figure class="map area"><div class="live" data-pins="${pins.map(q => `${q.geo.join(',')},${p(q.name)}`).join(';')}" role="region" aria-label="[[Map of the area around Sapa||Bản đồ khu vực Sa Pa]]"></div><figcaption><b>[[The area around Sapa||Khu vực quanh Sa Pa]]</b><a href="https://www.openstreetmap.org/#map=13/${middle(0)}/${middle(1)}" target="_blank" rel="noopener">[[Open the large map||Mở bản đồ lớn]]</a></figcaption></figure>`;
+};
+const maps = t => `<div class="maps n${t.walks?.length || 0}">${(t.walks || []).map((id, n) => walkFigure(WALKS[id], t.walks.length > 1 && n + 1)).join('')}${areaMap(t)}</div>
+${t.walks ? `<p class="note">${t.homestay ? '[[This is the usual route. ||Đây là lộ trình thường đi. ]]' : ''}[[The drawn maps show the way in simple form, not to scale. Lala leads you on the trail.||Bản đồ vẽ chỉ minh họa đơn giản, không theo tỷ lệ. Lala sẽ dẫn đường cho bạn.]]</p>` : ''}`;
+
 const tourPage = t => `<section class="hero"><div class="stackv"><h1>${p(t.name)}</h1><p>${p(t.intro)}</p><a class="wa" data-wa>[[Ask Lala about this tour||Hỏi Lala về tour này]]</a></div>${img(t.photo, p(t.alt), { style: `object-position:${t.position || '50%'}`, lazy: false })}</section>
 <section class="band"><div class="in"><dl class="facts"><div><dt>[[Price per person||Giá mỗi người]]</dt><dd>${p(t.price)}</dd></div>${t.time ? `<div><dt>[[Length||Thời gian]]</dt><dd>${p(t.time)}</dd></div>` : ''}<div><dt>[[Difficulty||Độ khó]]</dt><dd>${p(t.levelText)}<span class="lvl" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i${i <= t.level ? ' class="on"' : ''}></i>`).join('')}</span></dd></div><div><dt>[[Groups||Đi theo nhóm]]</dt><dd>[[Discounts available, ask on WhatsApp||Có giảm giá, hỏi qua WhatsApp]]</dd></div></dl></div></section>
-${t.route ? `<section class="band" style="padding-top:0"><div class="in"><h2>[[The way||Lộ trình]]</h2><p style="margin-top:12px">${p(t.summary)}${t.homestay ? ' [[Lala plans the route with you on WhatsApp.||Lala lên lộ trình cùng bạn qua WhatsApp.]]' : ''}</p><ol class="route">${t.route.map(([a, b]) => `<li>${p(a)}${b ? `<small>${p(b)}</small>` : ''}</li>`).join('')}</ol></div></section>
+${t.route ? `<section class="band" style="padding-top:0"><div class="in"><h2>[[The way||Lộ trình]]</h2><p style="margin-top:12px">${p(t.summary)}${t.homestay ? ' [[Lala plans the route with you on WhatsApp.||Lala lên lộ trình cùng bạn qua WhatsApp.]]' : ''}</p><ol class="route">${t.route.map(([a, b]) => `<li>${p(a)}${b ? `<small>${p(b)}</small>` : ''}</li>`).join('')}</ol>${maps(t)}</div></section>
 <section class="band sun"><div class="in two">${img(t.photo2, p(t.alt2))}<div class="stackv"><h2>[[What’s included||Giá đã bao gồm]]</h2>${ticks([
     ['Your guide', 'Hướng dẫn viên'],
     ['Meals, with vegetarian and vegan food if you ask', 'Các bữa ăn, có món chay và thuần chay nếu bạn yêu cầu'],
     ['Pickup in Sapa town and the ride back', 'Đón tại thị xã Sa Pa và xe đưa về'],
-    ...(t.homestay ? [['A family homestay with home-cooked food', 'Homestay gia đình với bữa ăn nhà nấu']] : []),
+    ...(t.homestay ? [['A family homestay in Hau Thao with home-cooked food', 'Homestay gia đình ở Hầu Thào với bữa ăn nhà nấu']] : []),
   ])}${t.homestay ? '<p>[[Rooms are private or shared, depending on the group. Bathrooms are shared, with a western toilet and a shower.||Phòng riêng hoặc phòng chung tùy số người. Phòng tắm dùng chung, có bồn cầu và vòi sen.]]</p>' : ''}</div></div></section>
 <section class="band"><div class="in"><h2>[[Good to know||Cần biết]]</h2><div style="margin-top:20px">${ticks([
     ['Pay Lala in cash on the day.', 'Trả tiền mặt cho Lala trong ngày đi.'],
     ['Paths get muddy in the rainy season.', 'Đường lầy lội vào mùa mưa.'],
     ['Coming alone? You can join other guests.', 'Đi một mình? Bạn có thể ghép đoàn với khách khác.'],
     ['Children pay the same price.', 'Trẻ em trả cùng mức giá.'],
-  ], ' cols')}</div><a class="more" href="~/tours/" style="margin-top:20px">[[See all tours||Xem tất cả các tour]]</a></div></section>` : ''}`;
+  ], ' cols')}</div><a class="more" href="~/tours/" style="margin-top:20px">[[See all tours||Xem tất cả các tour]]</a></div></section>` : `<section class="band" style="padding-top:0"><div class="in">${maps(t)}</div></section>`}`;
 
 const NAV = [['tours', ['Tours', 'Các tour']], ['about', ['About Lala', 'Về Lala']], ['getting-here', ['Getting to Sapa', 'Đường đến Sa Pa']], ['reviews', ['Reviews', 'Đánh giá']], ['contact', ['Contact', 'Liên hệ']]];
 
